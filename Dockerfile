@@ -18,6 +18,7 @@ RUN apt-get update \
         python3-pip \
         python3-venv \
         curl \
+        build-essential \
     && rm -rf /var/lib/apt/lists/* \
     && python3 -m venv /opt/venv \
     && pip install --no-cache-dir --upgrade pip \
