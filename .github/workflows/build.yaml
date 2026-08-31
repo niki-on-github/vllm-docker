@@ -31,6 +31,7 @@ jobs:
           tag="${v//+/-}"
           echo "vllm=$v" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "wheel=$(cat VLLM_WHEEL_URL)" >> "$GITHUB_OUTPUT"
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@v3
@@ -47,7 +48,9 @@ jobs:
         with:
           context: .
           push: true
-          build-args: VLLM_VERSION=${{ steps.version.outputs.vllm }}
+          build-args: |
+            VLLM_VERSION=${{ steps.version.outputs.vllm }}
+            VLLM_WHEEL_URL=${{ steps.version.outputs.wheel }}
           tags: |
             ${{ env.IMAGE }}:${{ steps.version.outputs.tag }}
             ${{ github.ref == 'refs/heads/main' && format('{0}:latest', env.IMAGE) }}

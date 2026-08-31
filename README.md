@@ -12,13 +12,17 @@ delivered as a Kubernetes ConfigMap in the
 
 | Component | Value |
 |---|---|
-| vLLM wheel | `0.26.1rc1.dev1024` (resolves to commit-pinned `0.26.1rc1.dev1024+g1fe3a1571` on `wheels.vllm.ai/nightly`) |
-| torch | `2.13.0+cu130` (pulled by the wheel) |
+| vLLM wheel | `0.26.1rc1.dev1024+g1fe3a1571` (commit `1fe3a1571`, 2026-08-20) |
+| vLLM wheel URL | commit-anchored, immutable: `wheels.vllm.ai/1fe3a1571.../vllm-0.26.1rc1.dev1024+g1fe3a1571-...whl` (see `VLLM_WHEEL_URL`) |
+| torch | `2.13.0+cu130` (from `download.pytorch.org/whl/cu130`) |
 | Base image | `nvidia/cuda:13.0.2-base-ubuntu24.04` |
 | Reference recipe | `ahnguyen17/cmp-170hx-vllm`, nightly branch |
 
-The nightly index is a moving target — the build is pinned to one commit and
-**never auto-bumped**. `VLLM_VERSION` is the single source of truth.
+The `wheels.vllm.ai/nightly` index is a **moving target** — it only lists the
+latest nightly, so `vllm==<old-pin>` stops resolving there. The build therefore
+installs vLLM from the **immutable commit-anchored wheel URL**
+(`VLLM_WHEEL_URL`), which `wheels.vllm.ai` retains per commit. torch is pinned to
+the matching `2.13.0+cu130` from the PyTorch index. Nothing is auto-bumped.
 
 ## Images
 
@@ -34,7 +38,10 @@ sanitized to `-` because `+` is invalid in Docker tags).
 ## Bumping the pin
 
 1. Find the new commit-pinned nightly on <https://wheels.vllm.ai/nightly>.
-2. Update `VLLM_VERSION` (the public version part, e.g. `0.26.1rc1.dev1025`).
+2. Update `VLLM_VERSION` (public version part, e.g. `0.26.1rc1.dev1025`) and
+   `VLLM_WHEEL_URL` (the commit-anchored wheel URL — resolve the full commit
+   SHA via `api.github.com/repos/vllm-project/vllm/commits/<short-sha>` and use
+   the wheel listed in that commit's `vllm/` index).
 3. Push to `main` (builds `:latest` + the version tag), and/or mint a release
    tag `v<version>`.
 
